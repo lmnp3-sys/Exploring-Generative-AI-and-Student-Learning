@@ -1,0 +1,827 @@
+/* ==================== Overall Website ==================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 70px;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: white;
+    color: #333333;
+    font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+
+/* ==================== Header ==================== */
+
+#header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: white;
+    border-bottom: 1px solid #dddddd;
+    padding: 14px 30px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+#header .site-name {
+    margin: 0;
+    font-size: 16px;
+    color: #365b73;
+}
+
+
+/* ==================== Navigation ==================== */
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+nav a {
+    color: #555555;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: #4C78A8;
+    text-decoration: underline;
+}
+
+
+/* ==================== Main Content ==================== */
+
+.body-container {
+    width: 100%;
+    max-width: 1240px;
+    margin: auto;
+    padding: 24px 32px;
+}
+
+
+/* ==================== Project Title ==================== */
+
+.project-title {
+    padding: 25px 0;
+    margin-bottom: 25px;
+    text-align: left;
+    border-bottom: 1px solid #cccccc;
+}
+
+.project-title .project-label {
+    font-size: 13px;
+    color: #666666;
+    margin: 0 0 15px;
+}
+
+.project-title h1 {
+    font-size: 44px;
+    color: #263b49;
+    line-height: 1.2;
+    margin: 0 0 5px;
+}
+
+.project-title .project-subheading {
+    font-size: 26px;
+    font-weight: normal;
+    color: #365b73;
+    margin: 0 0 15px;
+}
+
+.project-title .subtitle {
+    font-size: 19px;
+    color: #555555;
+    line-height: 1.5;
+    margin: 15px 0 20px;
+}
+
+.project-title .authors {
+    font-size: 15px;
+    font-weight: bold;
+    margin: 5px 0;
+}
+
+.project-title .affiliation {
+    font-size: 14px;
+    color: #666666;
+    margin: 5px 0;
+}
+
+
+/* ==================== Headings ==================== */
+
+h1 {
+    color: #263b49;
+}
+
+h2 {
+    font-size: 26px;
+    color: #263b49;
+    line-height: 1.3;
+    margin-top: 20px;
+    margin-bottom: 12px;
+}
+
+h3 {
+    font-size: 21px;
+    color: #365b73;
+    line-height: 1.4;
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+
+h4 {
+    font-size: 17px;
+    color: #365b73;
+    line-height: 1.4;
+    margin-top: 12px;
+    margin-bottom: 8px;
+}
+
+
+/* ==================== Paragraphs ==================== */
+
+p {
+    margin: 0 0 12px;
+    text-align: left;
+    text-indent: 0;
+}
+
+strong {
+    color: #263b49;
+}
+
+
+/* ==================== Links ==================== */
+
+a {
+    color: #356b98;
+}
+
+a:hover {
+    color: #263b49;
+}
+
+
+/* ==================== Main Sections ==================== */
+
+section {
+    padding-top: 10px;
+    padding-bottom: 20px;
+    margin-bottom: 15px;
+}
+
+
+/* Main analysis heading */
+
+#visualizations>h2 {
+    border-top: 1px solid #cccccc;
+    padding-top: 25px;
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+
+/* ==================== Lists ==================== */
+
+ol,
+ul {
+    padding-left: 24px;
+    margin-top: 8px;
+    margin-bottom: 15px;
+}
+
+li {
+    margin-bottom: 7px;
+}
+
+
+/* ==================== Dataset Table ==================== */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin-top: 18px;
+    margin-bottom: 8px;
+}
+
+th {
+    background-color: #edf2f5;
+    color: #263b49;
+    text-align: left;
+    font-weight: bold;
+
+    border-top: 1px solid #b5c4ce;
+    border-bottom: 1px solid #b5c4ce;
+}
+
+td {
+    border-bottom: 1px solid #dddddd;
+}
+
+th,
+td {
+    padding: 7px 12px;
+    vertical-align: top;
+}
+
+.data-table td:first-child {
+    width: 29%;
+    overflow-wrap: anywhere;
+}
+
+.data-table td:nth-child(2) {
+    width: 15%;
+}
+
+.derived-variable {
+    background-color: #f4f7f9;
+}
+
+.table-note {
+    font-size: 13px;
+    font-style: italic;
+    color: #666666;
+    margin-bottom: 18px;
+}
+
+
+/* ==================== Visualization Sections ==================== */
+
+.visualization {
+    margin-top: 28px;
+    margin-bottom: 35px;
+}
+
+.visualization>h3 {
+    margin-top: 0;
+    margin-bottom: 12px;
+}
+
+.visualization>p {
+    margin-bottom: 12px;
+}
+
+
+/* ==================== Iframe Styling ==================== */
+
+iframe {
+    display: block;
+    width: 100%;
+    border: none;
+    margin: 0 auto;
+}
+
+
+/* ==================== Side-by-Side Layout ==================== */
+
+.visualization-row {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 30px;
+    margin-top: 18px;
+    margin-bottom: 15px;
+}
+
+
+/* Visualization container */
+
+.chart-container {
+    flex: 1.3;
+    min-width: 0;
+}
+
+
+/* Interpretation container */
+
+.analysis-container {
+    flex: 1;
+    min-width: 0;
+}
+
+.analysis-container p {
+    margin-top: 0;
+    margin-bottom: 12px;
+    text-align: left;
+}
+
+.analysis-container p:last-child {
+    margin-bottom: 0;
+}
+
+
+/* ==================== Figure Captions ==================== */
+
+.figure-caption {
+    font-size: 13px;
+    font-style: italic;
+    color: #666666;
+    text-align: center;
+    line-height: 1.5;
+    margin: 5px 0 10px;
+}
+
+
+/* ==================== Full-Width Visualizations ==================== */
+
+.full-width-chart {
+    width: 100%;
+    max-width: 1000px;
+    margin: 15px auto;
+}
+
+
+/* ==================== Interactive Instructions ==================== */
+
+.instruction {
+    font-size: 14px;
+    font-style: italic;
+    color: #666666;
+    line-height: 1.5;
+    margin: 8px 0 12px;
+}
+
+.centered-instruction {
+    max-width: 950px;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+}
+
+
+/* ==================== Narrative Transitions ==================== */
+
+.transition {
+    color: #444444;
+    margin-top: 15px;
+    margin-bottom: 20px;
+}
+
+
+/* ==================== Two-Column Analysis ==================== */
+
+.text-columns {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 30px;
+
+    margin-top: 20px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.text-columns>div {
+    flex: 1;
+    min-width: 0;
+}
+
+
+/* Subtle divider between comparison columns */
+
+.text-columns>div+div {
+    border-left: 1px solid #e0e0e0;
+    padding-left: 30px;
+}
+
+.text-columns h4 {
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.text-columns p {
+    margin-bottom: 10px;
+}
+
+.text-columns p:last-child {
+    margin-bottom: 0;
+}
+
+
+/* ==================== Tableau Link ==================== */
+
+.external-link {
+    text-align: center;
+    font-size: 13px;
+    margin: 5px 0;
+}
+
+
+/* ==================== Central Research Finding ==================== */
+
+.main-finding {
+    width: 100%;
+    max-width: 720px;
+    margin: 20px auto;
+    padding: 16px 20px;
+
+    background-color: #f5f7f9;
+    border-top: 2px solid #4C78A8;
+    border-bottom: 1px solid #c5d3df;
+}
+
+.main-finding h3 {
+    font-size: 20px;
+    color: #263b49;
+    text-align: center;
+    margin: 0 0 10px;
+}
+
+
+/* Compact comparison table */
+.comparison-table {
+    margin: 8px 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.comparison-table th,
+.comparison-table td {
+    padding: 7px 8px;
+}
+
+.comparison-table thead th {
+    text-align: center;
+    background: transparent;
+}
+
+.comparison-table tbody th {
+    font-weight: 500;
+    background: transparent;
+    border-top: none;
+    border-bottom: 1px solid #ddd;
+}
+
+.comparison-table td {
+    text-align: center;
+    font-size: 16px;
+}
+
+.comparison-table small {
+    font-weight: normal;
+    color: #555;
+}
+
+.gpa-value {
+    color: #365b73;
+    font-weight: bold;
+}
+
+.risk-value {
+    color: #963d39;
+    font-weight: bold;
+}
+
+/* Main comparison interpretation */
+
+.finding-summary {
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 580px;
+    margin: 12px auto 6px;
+}
+
+.main-finding .table-note {
+    text-align: center;
+    font-size: 12px;
+    margin: 5px 0 0;
+}
+
+
+/* ==================== Conclusion ==================== */
+
+#conclusion {
+    border-top: 1px solid #cccccc;
+    padding-top: 15px;
+}
+
+
+/* Final research statement */
+
+#conclusion .closing-statement {
+    font-size: 18px;
+    font-weight: bold;
+    font-style: italic;
+    color: #365b73;
+    text-align: center;
+    line-height: 1.6;
+
+    max-width: 850px;
+    margin: 20px auto;
+}
+
+
+/* ==================== References ==================== */
+
+#references {
+    border-top: 1px solid #dddddd;
+    padding-top: 15px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+#references li {
+    margin-bottom: 12px;
+}
+
+
+/* ==================== Footer ==================== */
+
+#footer {
+    background-color: #f5f7f9;
+    border-top: 1px solid #dddddd;
+    padding: 18px;
+    color: #555555;
+    text-align: center;
+    font-size: 14px;
+}
+
+#footer p {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+
+/* ==================== Keyboard Focus ==================== */
+
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid #4C78A8;
+    outline-offset: 2px;
+}
+
+
+/* ==================== Button ==================== */
+
+button {
+    padding: 7px 16px;
+    background-color: white;
+    color: #365b73;
+    border: 1px solid #b5c4ce;
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+button:hover {
+    background-color: #e8eff5;
+}
+
+
+/* ==================== Responsive Layout ==================== */
+
+/* Smaller desktop windows and tablets */
+
+@media (max-width: 1150px) {
+
+    .visualization-row {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .chart-container {
+        width: 100%;
+        max-width: 700px;
+        margin: auto;
+    }
+
+    .analysis-container {
+        width: 100%;
+    }
+
+    .full-width-chart {
+        width: 100%;
+    }
+
+}
+
+
+/* Mobile screens */
+
+@media (max-width: 700px) {
+
+    body {
+        font-size: 15px;
+    }
+
+    html {
+        scroll-padding-top: 0;
+    }
+
+    #header {
+        position: static;
+        flex-direction: column;
+        padding: 12px;
+        gap: 10px;
+    }
+
+    nav {
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .body-container {
+        padding: 15px;
+    }
+
+    .project-title {
+        padding: 15px 0;
+    }
+
+    .project-title h1 {
+        font-size: 34px;
+    }
+
+    .project-title .project-subheading {
+        font-size: 21px;
+    }
+
+    .project-title .subtitle {
+        font-size: 17px;
+    }
+
+    h2 {
+        font-size: 23px;
+    }
+
+    h3 {
+        font-size: 19px;
+    }
+
+    table {
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    th,
+    td {
+        padding: 6px;
+    }
+
+    .visualization {
+        margin-top: 20px;
+        margin-bottom: 25px;
+    }
+
+    .text-columns {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .text-columns>div+div {
+        border-left: none;
+        border-top: 1px solid #e0e0e0;
+        padding-left: 0;
+        padding-top: 15px;
+    }
+
+    .comparison-item+.comparison-item {
+        border-left: none;
+        border-top: 1px solid #cccccc;
+        padding-top: 15px;
+    }
+
+    .main-finding {
+        padding: 12px 10px;
+    }
+
+    .main-finding h3 {
+        font-size: 18px;
+    }
+
+    .comparison-item .decline-number {
+        font-size: 21px;
+    }
+
+    #conclusion .closing-statement {
+        font-size: 16px;
+    }
+
+}
+
+/* Narrative reading flow and supporting evidence */
+#introduction,
+#data,
+#conclusion,
+#references {
+    max-width: 940px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.project-title {
+    max-width: 940px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.visualization {
+    margin: 30px 0 42px;
+}
+
+.visualization>h3 {
+    font-size: 23px;
+}
+
+.visualization-row.reverse {
+    flex-direction: row-reverse;
+}
+
+.data-details {
+    margin: 15px 0;
+}
+
+.data-details summary {
+    cursor: pointer;
+    color: #365b73;
+    font-weight: 600;
+}
+
+.mini-table {
+    font-variant-numeric: tabular-nums;
+    margin: 0 0 12px;
+}
+
+.mini-table th,
+.mini-table td {
+    padding: 5px 7px;
+}
+
+.mini-table th:not(:first-child),
+.mini-table td:not(:first-child) {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.main-finding {
+    max-width: 650px;
+    padding: 12px 18px;
+}
+
+.main-finding .finding-summary {
+    margin: 9px auto 4px;
+}
+
+.instruction {
+    text-align: left;
+}
+
+.full-width-chart .instruction {
+    max-width: 840px;
+    margin: 8px auto;
+}
+
+@media (max-width: 1150px) {
+    .visualization-row.reverse {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 700px) {
+    .visualization>h3 {
+        font-size: 20px;
+    }
+
+    .comparison-table td {
+        font-size: 14px;
+    }
+
+    .mini-table {
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+.takeaways {
+    max-width: 940px;
+    margin: 0 auto 1.5rem;
+    padding-left: 1.4rem;
+    line-height: 1.6;
+}
+
+.takeaways li {
+    margin-bottom: 0.6rem;
+}
