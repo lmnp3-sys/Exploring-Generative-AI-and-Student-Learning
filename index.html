@@ -11,7 +11,7 @@
         content="An exploratory data visualization project on generative AI use, grades, skill retention, and student well-being.">
 
     <link rel="stylesheet" href="styles.css">
-    <script src="interactivity.js" defer></script>
+    <script defer src="interactivity.js"></script>
 </head>
 
 <body>
@@ -74,14 +74,13 @@
                 Generative AI can help students brainstorm ideas,
                 understand difficult concepts, debug code, and complete
                 assignments. But completing a task more efficiently
-                is not necessarily the same as learning more.
-                If AI becomes part of everyday studying, how should
-                we evaluate its educational value?
+                is not necessarily the same as learning more. If AI
+                becomes part of everyday studying, how should we
+                evaluate its educational value?
             </p>
 
             <p>
-                <a href="https://doi.org/10.1016/j.caeai.2023.100198"
-                    target="_blank" rel="noopener">
+                <a href="https://doi.org/10.1016/j.caeai.2023.100198" rel="noopener" target="_blank">
                     Essel et al. (2024)
                 </a>
                 examined ChatGPT-assisted learning among undergraduates
@@ -91,8 +90,8 @@
                 control group. Their study suggests that AI can shape
                 cognitive development when it is built into structured
                 learning activities.
-                <a href="https://doi.org/10.1186/s41239-026-00625-6"
-                    target="_blank" rel="noopener">
+
+                <a href="https://doi.org/10.1186/s41239-026-00625-6" rel="noopener" target="_blank">
                     Zagami (2026)
                 </a>,
                 in a mixed-methods survey of 484 Australian university
@@ -105,6 +104,7 @@
 
             <p>
                 These perspectives motivate our central question:
+
                 <strong>
                     Does greater AI use accompany better learning
                     outcomes, or does focusing on grades overlook
@@ -118,11 +118,11 @@
                 similar median GPA improvements can coexist with
                 substantially different burnout-risk proportions.
                 These are simulated patterns, not estimates of real
-                student behavior.
-                We investigate three related questions:
+                student behavior. We investigate three related questions:
             </p>
 
             <ol>
+
                 <li>
                     How do AI usage patterns relate to academic performance?
                 </li>
@@ -136,6 +136,7 @@
                     What do dependency, exam anxiety, and burnout risk
                     reveal that GPA alone may overlook?
                 </li>
+
             </ol>
 
         </section>
@@ -149,13 +150,17 @@
 
             <p>
                 We use Lavesh Jadon's
-                <a href="https://www.kaggle.com/datasets/laveshjadon/ai-impact-on-students"
-                    target="_blank" rel="noopener">
+
+                <a href="https://www.kaggle.com/datasets/laveshjadon/ai-impact-on-students" rel="noopener"
+                    target="_blank">
                     Impact of AI on Students
                 </a>
+
                 dataset, originally containing 50,000 synthetic student
                 records. Our cleaned sample contains
+
                 <strong>8,000 records and 13 attributes</strong>,
+
                 including three derived variables, with no missing
                 values or duplicate rows. We used a stratified sample
                 by academic major and burnout-risk category to keep
@@ -166,8 +171,8 @@
                 The dataset links AI usage, grades, study time,
                 retention and well-being within the same records.
                 All findings below describe synthetic records,
-                not observed student behavior. The relationships may
-                reflect assumptions used to generate the data.
+                not observed student behavior. The relationships
+                may reflect assumptions used to generate the data.
             </p>
 
             <details class="data-details">
@@ -177,11 +182,13 @@
                 <table class="data-table">
 
                     <thead>
+
                         <tr>
                             <th scope="col">Attribute</th>
                             <th scope="col">Type</th>
                             <th scope="col">Description</th>
                         </tr>
+
                     </thead>
 
                     <tbody>
@@ -225,37 +232,49 @@
                         <tr>
                             <td>Perceived_AI_Dependency</td>
                             <td>Ordinal</td>
-                            <td>Perceived reliance on AI, measured from 1 to 10.</td>
+                            <td>
+                                Perceived reliance on AI, measured from 1 to 10.
+                            </td>
                         </tr>
 
                         <tr>
                             <td>Anxiety_Level_During_Exams</td>
                             <td>Ordinal</td>
-                            <td>Exam anxiety level, measured from 1 to 10.</td>
+                            <td>
+                                Exam anxiety level, measured from 1 to 10.
+                            </td>
                         </tr>
 
                         <tr>
                             <td>Skill_Retention_Score</td>
                             <td>Numerical</td>
-                            <td>Numerical score representing skill retention.</td>
+                            <td>
+                                Numerical score representing skill retention.
+                            </td>
                         </tr>
 
                         <tr>
                             <td>Burnout_Risk_Level</td>
                             <td>Ordinal</td>
-                            <td>Burnout risk classified as Low, Medium, or High.</td>
+                            <td>
+                                Burnout risk classified as Low, Medium, or High.
+                            </td>
                         </tr>
 
                         <tr class="derived-variable">
                             <td>GPA_Change</td>
                             <td>Numerical</td>
-                            <td>Post-semester GPA minus pre-semester GPA.</td>
+                            <td>
+                                Post-semester GPA minus pre-semester GPA.
+                            </td>
                         </tr>
 
                         <tr class="derived-variable">
                             <td>Total_Study_Hours</td>
                             <td>Numerical</td>
-                            <td>Weekly AI hours plus traditional study hours.</td>
+                            <td>
+                                Weekly AI hours plus traditional study hours.
+                            </td>
                         </tr>
 
                         <tr class="derived-variable">
@@ -306,26 +325,26 @@
                 </h3>
 
                 <p>
-                    Before asking whether AI improves learning,
-                    we need to understand what differences in usage
-                    actually look like.
+                    Before asking whether AI improves learning, we need
+                    to understand what differences in usage actually
+                    look like.
                 </p>
 
                 <div class="visualization-row">
 
                     <div class="chart-container">
 
-                        <iframe
-                            src="charts/chart1.html"
-                            height="390"
-                            loading="lazy"
-                            title="Mean and median weekly AI hours by academic major">
+                        <iframe height="390" loading="lazy" src="charts/chart1.html"
+                            title="Distribution of weekly AI hours by academic major">
                         </iframe>
 
                         <p class="figure-caption">
-                            Figure 1. Blue bars show means; orange markers
-                            show medians. Hover for intensive-use percentages
-                            and the share above the STEM median.
+                            Figure 1. Boxes show the middle 50%,
+                            lines mark medians, and orange diamonds
+                            mark means. Whiskers extend to the most
+                            extreme values within 1.5 IQR; separate
+                            points are outliers. Hover over diamonds
+                            for group statistics.
                         </p>
 
                     </div>
@@ -334,10 +353,14 @@
 
                         <p>
                             STEM students average 10.35 weekly AI hours
-                            compared with 7.01 in Humanities. Yet the STEM
-                            median is 7.06 hours, and the mean exceeds the
-                            median in every major, consistent with intensive
-                            users pulling the averages upward.
+                            compared with 7.01 in Humanities. Yet the
+                            STEM median is 7.06 hours, and the mean
+                            exceeds the median in every major, consistent
+                            with intensive users pulling the averages upward.
+                            The middle half of STEM records spans
+                            2.98–14.99 hours, compared with 1.99–9.93
+                            in Humanities: substantial overlap exists
+                            even between these two majors.
                         </p>
 
                         <p>
@@ -345,10 +368,11 @@
                             the STEM median. The contrast is especially
                             noticeable at the high end: 24.9% of STEM
                             records use AI more than 15 hours weekly,
-                            compared with 11.4% in Humanities. Academic
-                            discipline provides context, but the overlap
-                            motivates comparing learning outcomes by
-                            usage intensity rather than major alone.
+                            compared with 11.4% in Humanities.
+                            Academic discipline provides context,
+                            but the overlap motivates comparing
+                            learning outcomes by usage intensity
+                            rather than major alone.
                         </p>
 
                     </div>
@@ -360,10 +384,133 @@
 
             <!-- ==================== VISUALIZATION 2 ==================== -->
 
+            <div class="visualization" id="dependency">
+
+                <h3>
+                    2. AI hours align more closely with dependency than grades
+                </h3>
+
+                <p>
+                    Before comparing outcomes, we use the heatmap
+                    to identify relationships worth investigating.
+                    Blue means two variables tend to increase together;
+                    red means one tends to decrease as the other increases.
+                    Darker colors indicate stronger linear associations,
+                    not better or worse outcomes.
+                </p>
+
+                <div class="visualization-row">
+
+                    <div class="chart-container">
+
+                        <iframe height="500" loading="lazy" src="charts/chart4.html"
+                            title="Pearson correlation heatmap">
+                        </iframe>
+
+                        <p class="figure-caption">
+                            Figure 2. Fifteen unique Pearson correlations.
+                            Self-correlations and mirrored pairs are omitted;
+                            hover over a cell for its value. Values near
+                            zero indicate weak linear relationships.
+                        </p>
+
+                    </div>
+
+                    <div class="analysis-container">
+
+                        <p>
+                            AI hours and perceived dependency show
+                            the strongest association between distinct
+                            variables (0.66): records with more AI use
+                            tend to have higher perceived reliance.
+                            In contrast, AI hours have almost no linear
+                            association with GPA change (−0.06).
+                            More usage is therefore much more closely
+                            associated with reliance than grade
+                            improvement in these data.
+                        </p>
+
+                        <p>
+                            Traditional study hours have a positive
+                            association with GPA change (0.38):
+                            records with longer traditional study
+                            time tend to show larger GPA gains.
+                            Retention scores tend to be slightly higher
+                            with traditional study time (0.13) and slightly
+                            lower with AI hours (−0.11).
+                            Both retention associations are weak,
+                            so neither measure alone describes retention
+                            well. GPA change and skill retention are
+                            also only weakly related (0.20), motivating
+                            our separate analysis of grades and
+                            retained knowledge.
+                        </p>
+
+                        <p>
+                            Greater perceived AI dependency also
+                            accompanies higher exam anxiety (0.32).
+                            AI hours themselves have a weaker positive
+                            association with anxiety (0.27).
+                            Students who feel anxious might seek AI
+                            assistance, or reliance might accompany
+                            reduced confidence in unaided work.
+                            These possibilities are not tested here,
+                            but the associations motivate examining
+                            well-being directly rather than inferring
+                            it from grades.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="text-columns">
+
+                    <div>
+
+                        <h4>AI use and dependency</h4>
+
+                        <p>
+                            Median dependency (1–10 scale) rises
+                            from 2 for Minimal users to 3 for Moderate,
+                            4 for High and 6 for Very High. This grouped
+                            comparison gives context to the positive
+                            correlation (0.66).
+                        </p>
+
+                    </div>
+
+                    <div>
+
+                        <h4>Traditional study and GPA</h4>
+
+                        <p>
+                            Median GPA change rises from +0.139 for
+                            0–10 study hours (n = 3,301), to +0.242
+                            for &gt;10–20 (n = 4,314), and +0.338
+                            for &gt;20 (n = 385).
+                            These unadjusted comparisons support
+                            further exploration, not causal inference.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <p>
+                    With this overview, we now examine GPA distributions
+                    and retention separately.
+                </p>
+
+            </div>
+
+
+            <!-- ==================== VISUALIZATION 3 ==================== -->
+
             <div class="visualization" id="grades">
 
                 <h3>
-                    2. More AI does not consistently accompany better grades
+                    3. More AI does not consistently accompany better grades
                 </h3>
 
                 <p>
@@ -376,22 +523,21 @@
 
                     <div class="chart-container">
 
-                        <iframe
-                            src="charts/chart2.html"
-                            height="460"
-                            loading="lazy"
+                        <iframe height="590" loading="lazy" src="charts/chart2.html"
                             title="GPA change by AI usage with academic major filter">
                         </iframe>
 
                         <p class="figure-caption">
-                            Figure 2. Boxes contain the middle half of
-                            records; lines mark medians. Red labels show
-                            the share with GPA declines.
+                            Figure 3. Upper: GPA-change distributions
+                            and medians. Lower: the share of records
+                            with GPA change below zero, using the
+                            same AI-use colors as the retention chart.
                         </p>
 
                         <p class="instruction">
-                            Choose a major to compare distributions;
-                            hover over the labels for group sizes.
+                            Choose a major to update both panels;
+                            hover over the bars or median labels
+                            for group sizes.
                             The written findings refer to all majors.
                         </p>
 
@@ -400,24 +546,27 @@
                     <div class="analysis-container">
 
                         <p>
-                            Median GPA improvements range from 0.186
-                            to 0.220 points across all four usage
-                            categories. Yet the lower quartile falls
-                            from 0.108 in the High group to 0.045 in
-                            Very High, revealing smaller gains near
+                            The middle half of each GPA-change distribution
+                            is above zero, indicating generally positive
+                            changes in these records, not evidence that
+                            AI caused them. Median GPA improvements range
+                            from 0.186 to 0.220 points across all four
+                            usage categories. Yet the lower quartile
+                            falls from 0.108 in the High group to 0.045
+                            in Very High, revealing smaller gains near
                             the lower end of that distribution.
                         </p>
 
                         <p>
                             GPA declines become less common from
-                            Minimal (13.9%) to Moderate (10.6%) and
-                            High (9.1%), then rise to 19.1% in Very High.
-                            Similar median gains can therefore conceal
-                            differences in less favorable outcomes.
-                            These descriptive comparisons do not identify
-                            an optimal number of AI hours.
-                            Grades also cannot tell us how much knowledge
-                            students retain.
+                            Minimal (13.9%) to Moderate (10.6%)
+                            and High (9.1%), then rise to 19.1%
+                            in Very High. Similar median gains can
+                            therefore conceal differences in less
+                            favorable outcomes. These descriptive
+                            comparisons do not identify an optimal
+                            number of AI hours. Grades also cannot
+                            tell us how much knowledge students retain.
                         </p>
 
                     </div>
@@ -427,12 +576,12 @@
             </div>
 
 
-            <!-- ==================== VISUALIZATION 3 ==================== -->
+            <!-- ==================== VISUALIZATION 4 ==================== -->
 
             <div class="visualization" id="retention">
 
                 <h3>
-                    3. Traditional studying still accompanies stronger retention
+                    4. Traditional studying still accompanies stronger retention
                 </h3>
 
                 <p>
@@ -445,15 +594,12 @@
 
                 <div class="full-width-chart">
 
-                    <iframe
-                        src="charts/chart3.html"
-                        height="640"
-                        loading="lazy"
+                    <iframe height="640" loading="lazy" src="charts/chart3.html"
                         title="Interactive retention comparisons and score distributions">
                     </iframe>
 
                     <p class="figure-caption">
-                        Figure 3. Median retention by study-hour category
+                        Figure 4. Median retention by study-hour category
                         and AI usage, linked to the distribution of
                         retention scores. The upper axis spans 65–85
                         points to make modest median differences readable;
@@ -499,9 +645,9 @@
                             Very High users have the lowest median
                             retention in every study-hour category.
                             However, only 36 Very High records study
-                            more than 20 hours, and these broad categories
-                            do not account for prior knowledge, course
-                            difficulty or other differences.
+                            more than 20 hours, and these broad
+                            categories do not account for prior knowledge,
+                            course difficulty or other differences.
                         </p>
 
                     </div>
@@ -510,91 +656,13 @@
 
                 <p>
                     These comparisons involve different records,
-                    not improvement over time. They cannot show that
-                    AI reduces the benefit of studying, but they highlight
-                    why AI hours alone are insufficient for understanding
-                    retention. If AI usage is not closely aligned with
-                    academic outcomes, what is it more closely associated with?
+                    not improvement over time. They cannot show
+                    that AI reduces the benefit of studying,
+                    but they highlight why AI hours alone are
+                    insufficient for understanding retention.
+                    We now turn to the well-being indicators
+                    highlighted by the correlation overview.
                 </p>
-
-            </div>
-
-
-            <!-- ==================== VISUALIZATION 4 ==================== -->
-
-            <div class="visualization" id="dependency">
-
-                <h3>
-                    4. AI hours align more closely with dependency than grades
-                </h3>
-
-                <p>
-                    The heatmap connects the earlier findings with perceived
-                    dependency and exam anxiety. Blue means two variables
-                    tend to increase together; red means one tends to
-                    decrease as the other increases. Darker colors indicate
-                    stronger linear associations, not better or worse outcomes.
-                </p>
-
-                <div class="visualization-row">
-
-                    <div class="chart-container">
-
-                        <iframe
-                            src="charts/chart4.html"
-                            height="500"
-                            loading="lazy"
-                            title="Pearson correlation heatmap">
-                        </iframe>
-
-                        <p class="figure-caption">
-                            Figure 4. Fifteen unique Pearson correlations.
-                            Self-correlations and mirrored pairs are omitted;
-                            hover over a cell for its value. Values near
-                            zero indicate weak linear relationships.
-                        </p>
-
-                    </div>
-
-                    <div class="analysis-container">
-
-                        <p>
-                            AI hours and perceived dependency show the
-                            strongest association between distinct variables
-                            (0.66): records with more AI use tend to have
-                            higher perceived reliance. In contrast, AI hours
-                            have almost no linear association with GPA change
-                            (−0.06). More usage is therefore much more closely
-                            associated with reliance than grade improvement
-                            in these data.
-                        </p>
-
-                        <p>
-                            Traditional study hours have a positive
-                            association with GPA change (0.38): records
-                            with longer traditional study time tend to show
-                            larger GPA gains. Retention scores tend to be
-                            slightly higher with traditional study time (0.13)
-                            and slightly lower with AI hours (−0.11).
-                            Both retention associations are weak, so neither
-                            measure alone describes retention well.
-                        </p>
-
-                        <p>
-                            Greater perceived AI dependency also accompanies
-                            higher exam anxiety (0.32). AI hours themselves
-                            have a weaker positive association with anxiety
-                            (0.27). Students who feel anxious might seek AI
-                            assistance, or reliance might accompany reduced
-                            confidence in unaided work. These possibilities
-                            are not tested here, but the associations
-                            motivate examining well-being directly rather
-                            than inferring it from grades.
-                        </p>
-
-                    </div>
-
-                </div>
 
             </div>
 
@@ -612,28 +680,27 @@
                     AI can make tasks more manageable, but does greater
                     use also accompany lower burnout risk? We first
                     compare the proportions of low, medium and high
-                    burnout risk within each AI-use group, then use the
-                    Sankey to explore primary purposes and record counts.
+                    burnout risk within each AI-use group, then use
+                    the Sankey to explore primary purposes
+                    and record counts.
                 </p>
 
 
-                <!-- Figure 5a: Stacked Bar Chart -->
+                <!-- ==================== FIGURE 5A ==================== -->
+                <!-- Normalized Stacked Bar Chart -->
 
                 <div class="visualization-row burnout-row">
 
                     <div class="chart-container">
 
-                        <iframe
-                            src="charts/chart5.html"
-                            height="355"
-                            loading="lazy"
+                        <iframe height="355" loading="lazy" src="charts/chart5.html"
                             title="100 percent stacked bar chart of burnout risk by weekly AI use">
                         </iframe>
 
                         <p class="figure-caption">
-                            Figure 5a. Each bar represents 100% of its
-                            AI-use group. Hover for the risk category,
-                            proportion and record count.
+                            Figure 5a. Each bar represents 100%
+                            of its AI-use group. Hover for the
+                            risk category, proportion and record count.
                         </p>
 
                     </div>
@@ -643,19 +710,20 @@
                         <h4>Comparing risk on an equal scale</h4>
 
                         <p>
-                            The high burnout-risk share increases from
-                            8.1% in Minimal to 14.3% in Moderate,
+                            The high burnout-risk share increases
+                            from 8.1% in Minimal to 14.3% in Moderate,
                             30.6% in High and 63.5% in Very High.
-                            Unlike raw counts, these proportions account
-                            for the different group sizes.
+                            Unlike raw counts, these proportions
+                            account for the different group sizes.
                         </p>
 
                         <p>
-                            The Moderate group has more than twice as
-                            many records as Very High (3,155 versus 1,385),
-                            but fewer high-risk records (451 versus 880).
-                            The normalized bars make this contrast visible
-                            without tracing ribbons.
+                            The Moderate group has more than twice
+                            as many records as Very High
+                            (3,155 versus 1,385), but fewer
+                            high-risk records (451 versus 880).
+                            The normalized bars make this contrast
+                            visible without tracing ribbons.
                         </p>
 
                     </div>
@@ -664,47 +732,53 @@
 
                 <p class="transition">
                     Usage intensity is only part of the picture.
-                    The Sankey below adds primary AI-use purpose
-                    to the comparison.
+                    The weighted Sankey below adds primary AI-use
+                    purpose to the comparison.
                 </p>
 
 
-                <!-- Figure 5b: Tableau Sankey Diagram -->
+                <!-- ==================== FIGURE 5B ==================== -->
+                <!-- Weighted Interactive Tableau Sankey -->
 
                 <div class="full-width-chart">
 
-                    <iframe
-                        src="https://public.tableau.com/views/AI_Student_Impact_17964240051470/Sheet1?:showVizHome=no&amp;:embed=yes&amp;:toolbar=no"
-                        height="600"
-                        title="AI use purpose and burnout risk in Tableau"
-                        allowfullscreen>
+                    <iframe allowfullscreen height="600"
+                        src="https://public.tableau.com/views/Book1_17973750772310/Sheet1?:showVizHome=no&amp;:embed=yes&amp;:toolbar=no"
+                        title="AI use, purpose and burnout risk in Tableau">
                     </iframe>
 
                     <p class="figure-caption">
-                        Figure 5b. Sankey diagram of AI usage, purpose,
-                        and burnout-risk categories.
+                        Figure 5b. Count-weighted interactive Sankey
+                        diagram of AI usage, primary purpose and
+                        burnout risk. Node heights and ribbon
+                        thickness represent record counts,
+                        not within-group risk percentages.
                     </p>
 
                     <p class="external-link">
 
-                        <a href="https://public.tableau.com/views/AI_Student_Impact_17964240051470/Sheet1"
-                            target="_blank" rel="noopener">
+                        <a href="https://public.tableau.com/app/profile/le.pham5252/viz/Book1_17973750772310/Sheet1"
+                            rel="noopener" target="_blank">
+
                             Open in Tableau Public
+
                         </a>
 
                     </p>
 
                     <p class="instruction">
-                        Hover over pathways to explore counts. Wider links
-                        mean more records, not higher within-group risk.
-                        The percentages below are calculated from the
-                        underlying CSV, not inferred from the links.
+                        Hover over nodes and ribbons to explore
+                        record counts. Wider ribbons represent
+                        more records, not higher within-group risk.
+                        Use Figure 5a to compare risk proportions
+                        across AI-use groups. The percentages below
+                        are calculated from the underlying CSV.
                     </p>
 
                 </div>
 
 
-                <!-- Supporting Burnout Tables -->
+                <!-- ==================== SUPPORTING TABLES ==================== -->
 
                 <div class="text-columns">
 
@@ -715,14 +789,17 @@
                         <table class="mini-table">
 
                             <thead>
+
                                 <tr>
                                     <th scope="col">AI usage</th>
                                     <th scope="col">High risk</th>
                                     <th scope="col">Group size</th>
                                 </tr>
+
                             </thead>
 
                             <tbody>
+
                                 <tr>
                                     <td>Minimal</td>
                                     <td>8.1%</td>
@@ -746,13 +823,14 @@
                                     <td>63.5%</td>
                                     <td>1,385</td>
                                 </tr>
+
                             </tbody>
 
                         </table>
 
                         <p>
-                            The table provides the exact high-risk shares
-                            and denominators behind Figure 5a.
+                            The table provides the exact high-risk
+                            shares and denominators behind Figure 5a.
                         </p>
 
                     </div>
@@ -764,14 +842,17 @@
                         <table class="mini-table">
 
                             <thead>
+
                                 <tr>
                                     <th scope="col">Primary purpose</th>
                                     <th scope="col">High risk</th>
                                     <th scope="col">Group size</th>
                                 </tr>
+
                             </thead>
 
                             <tbody>
+
                                 <tr>
                                     <td>Direct answers</td>
                                     <td>79.2%</td>
@@ -801,6 +882,7 @@
                                     <td>59.0%</td>
                                     <td>295</td>
                                 </tr>
+
                             </tbody>
 
                         </table>
@@ -811,8 +893,8 @@
                             versus 59.0–63.0% for every other purpose.
                             This difference motivates questions about
                             guarded adoption, but a use-case label
-                            cannot establish whether students actually
-                            think independently.
+                            cannot establish whether students
+                            actually think independently.
                         </p>
 
                     </div>
@@ -820,11 +902,12 @@
                 </div>
 
                 <p>
-                    These patterns could reflect academic pressure driving
-                    AI use, differences in student circumstances, or the
-                    synthetic generation process. They do not establish
-                    that a particular use case causes burnout. The larger
-                    point becomes clear when we return to the GPA findings.
+                    These patterns could reflect academic pressure
+                    driving AI use, differences in student circumstances,
+                    or the synthetic generation process.
+                    They do not establish that a particular use
+                    case causes burnout. The larger point becomes
+                    clear when we return to the GPA findings.
                 </p>
 
 
@@ -837,7 +920,9 @@
                     <table class="comparison-table">
 
                         <thead>
+
                             <tr>
+
                                 <th scope="col">Outcome</th>
 
                                 <th scope="col">
@@ -849,7 +934,9 @@
                                     Very High<br>
                                     <small>&gt;15 hrs/week</small>
                                 </th>
+
                             </tr>
+
                         </thead>
 
                         <tbody>
@@ -878,6 +965,7 @@
 
                     <p class="finding-summary">
                         A nearly identical median GPA gain, but a
+
                         <strong>
                             55.4 percentage-point gap in high burnout risk.
                         </strong>
@@ -894,8 +982,8 @@
                     The GPA decline rates differ by about 5.2 percentage
                     points, whereas high burnout-risk rates differ by
                     55.4 points. These are group-level comparisons of
-                    different outcomes, not evidence of a trade-off for
-                    individual students. They illustrate what a
+                    different outcomes, not evidence of a trade-off
+                    for individual students. They illustrate what a
                     grade-centered evaluation would miss in the
                     simulated records.
                 </p>
@@ -913,11 +1001,11 @@
 
             <p>
                 The central finding is a mismatch between academic
-                outcomes and indicators of well-being: nearly identical
-                median GPA gains among Minimal and Very High AI users
-                coexist with a 55.4 percentage-point difference in high
-                burnout risk. GPA alone cannot distinguish these groups'
-                simulated well-being profiles.
+                outcomes and indicators of well-being: nearly
+                identical median GPA gains among Minimal and Very High
+                AI users coexist with a 55.4 percentage-point
+                difference in high burnout risk. GPA alone cannot
+                distinguish these groups' simulated well-being profiles.
             </p>
 
             <p>
@@ -935,8 +1023,8 @@
 
             <p>
                 Our sample is synthetic, so its patterns may be built
-                into the data generation process. We cannot infer causal
-                effects, clinical burnout, a safe usage threshold,
+                into the data generation process. We cannot infer
+                causal effects, clinical burnout, a safe usage threshold,
                 or real-world generalizability. Study time and primary
                 use case are imperfect proxies for independent learning,
                 and course difficulty, workload, and prior knowledge
@@ -945,19 +1033,19 @@
 
             <p>
                 A follow-up study could track actual students across
-                a semester, recording AI use by task, baseline achievement,
-                workload, unaided retention assessments, and validated
-                well-being measures. Comparing students with similar
-                starting conditions, or experimentally assigning different
-                AI-supported learning activities, would help distinguish
-                assistance that supports learning from assistance that
-                merely completes tasks.
+                a semester, recording AI use by task, baseline
+                achievement, workload, unaided retention assessments,
+                and validated well-being measures. Comparing students
+                with similar starting conditions, or experimentally
+                assigning different AI-supported learning activities,
+                would help distinguish assistance that supports
+                learning from assistance that merely completes tasks.
             </p>
 
             <p class="closing-statement">
-                AI-supported learning should be evaluated by what students
-                achieve, what they can do independently, and how they
-                are doing along the way.
+                AI-supported learning should be evaluated by what
+                students achieve, what they can do independently,
+                and how they are doing along the way.
             </p>
 
         </section>
@@ -977,11 +1065,15 @@
                     ChatGPT effects on cognitive skills of undergraduate
                     students: Receiving instant responses from AI-based
                     conversational large language models (LLMs).
-                    <i>Computers and Education: Artificial Intelligence, 6.</i>
 
-                    <a href="https://doi.org/10.1016/j.caeai.2023.100198"
-                        target="_blank" rel="noopener">
+                    <i>
+                        Computers and Education: Artificial Intelligence, 6.
+                    </i>
+
+                    <a href="https://doi.org/10.1016/j.caeai.2023.100198" rel="noopener" target="_blank">
+
                         https://doi.org/10.1016/j.caeai.2023.100198
+
                     </a>
                 </li>
 
@@ -997,9 +1089,10 @@
                         in Higher Education.
                     </i>
 
-                    <a href="https://doi.org/10.1186/s41239-026-00625-6"
-                        target="_blank" rel="noopener">
+                    <a href="https://doi.org/10.1186/s41239-026-00625-6" rel="noopener" target="_blank">
+
                         https://doi.org/10.1186/s41239-026-00625-6
+
                     </a>
                 </li>
 
@@ -1008,9 +1101,11 @@
                     <i>Impact of AI on Students.</i>
                     Kaggle.
 
-                    <a href="https://www.kaggle.com/datasets/laveshjadon/ai-impact-on-students"
-                        target="_blank" rel="noopener">
+                    <a href="https://www.kaggle.com/datasets/laveshjadon/ai-impact-on-students" rel="noopener"
+                        target="_blank">
+
                         Dataset Link
+
                     </a>
                 </li>
 
