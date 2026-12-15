@@ -1,0 +1,61 @@
+AI Use Band,Primary Purpose,Burnout Risk,Student Count
+High,Copywriting/Drafting,High,132
+High,Copywriting/Drafting,Low,112
+High,Copywriting/Drafting,Medium,202
+High,Debugging/Troubleshooting,High,119
+High,Debugging/Troubleshooting,Low,94
+High,Debugging/Troubleshooting,Medium,182
+High,Direct Answer Generation,High,60
+High,Direct Answer Generation,Low,56
+High,Direct Answer Generation,Medium,97
+High,Ideation,High,111
+High,Ideation,Low,79
+High,Ideation,Medium,176
+High,Summarizing Reading,High,103
+High,Summarizing Reading,Low,67
+High,Summarizing Reading,Medium,126
+Minimal,Copywriting/Drafting,High,41
+Minimal,Copywriting/Drafting,Low,212
+Minimal,Copywriting/Drafting,Medium,193
+Minimal,Debugging/Troubleshooting,High,38
+Minimal,Debugging/Troubleshooting,Low,212
+Minimal,Debugging/Troubleshooting,Medium,157
+Minimal,Direct Answer Generation,High,18
+Minimal,Direct Answer Generation,Low,107
+Minimal,Direct Answer Generation,Medium,86
+Minimal,Ideation,High,23
+Minimal,Ideation,Low,186
+Minimal,Ideation,Medium,157
+Minimal,Summarizing Reading,High,22
+Minimal,Summarizing Reading,Low,170
+Minimal,Summarizing Reading,Medium,122
+Moderate,Copywriting/Drafting,High,122
+Moderate,Copywriting/Drafting,Low,294
+Moderate,Copywriting/Drafting,Medium,366
+Moderate,Debugging/Troubleshooting,High,122
+Moderate,Debugging/Troubleshooting,Low,282
+Moderate,Debugging/Troubleshooting,Medium,330
+Moderate,Direct Answer Generation,High,44
+Moderate,Direct Answer Generation,Low,170
+Moderate,Direct Answer Generation,Medium,169
+Moderate,Ideation,High,96
+Moderate,Ideation,Low,284
+Moderate,Ideation,Medium,322
+Moderate,Summarizing Reading,High,67
+Moderate,Summarizing Reading,Low,235
+Moderate,Summarizing Reading,Medium,252
+Very High,Copywriting/Drafting,High,174
+Very High,Copywriting/Drafting,Low,14
+Very High,Copywriting/Drafting,Medium,107
+Very High,Debugging/Troubleshooting,High,231
+Very High,Debugging/Troubleshooting,Low,18
+Very High,Debugging/Troubleshooting,Medium,131
+Very High,Direct Answer Generation,High,145
+Very High,Direct Answer Generation,Low,1
+Very High,Direct Answer Generation,Medium,37
+Very High,Ideation,High,189
+Very High,Ideation,Low,15
+Very High,Ideation,Medium,96
+Very High,Summarizing Reading,High,141
+Very High,Summarizing Reading,Low,11
+Very High,Summarizing Reading,Medium,75

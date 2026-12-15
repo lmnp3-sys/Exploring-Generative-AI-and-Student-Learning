@@ -1,4 +1,6 @@
-import os
+from pathlib import Path
+import json
+import vl_convert as vl
 import altair as alt
 import pandas as pd
 
@@ -7,11 +9,49 @@ import pandas as pd
 
 alt.data_transformers.disable_max_rows()
 
-# Run this script from the project folder (the one with index.html).
-# Charts are saved to the charts folder.
-os.makedirs("charts", exist_ok=True)
+root = Path(__file__).resolve().parent
 
-df = pd.read_csv("data/ai_student_impact_cleaned_sample_8000_dataset.csv")
+charts = root / "charts"
+
+charts.mkdir(exist_ok=True)
+
+
+# Create a local Vega JavaScript bundle if it does not exist.
+# This allows exported charts to use local visualization dependencies.
+
+if not (charts / "vega-bundle.js").exists():
+
+    (charts / "vega-bundle.js").write_text(
+        vl.javascript_bundle(vl_version="5.20"),
+        encoding="utf-8"
+    )
+
+
+# Load the cleaned dataset
+
+df = pd.read_csv(
+    root / "data/ai_student_impact_cleaned_sample_8000_dataset.csv"
+)
+
+
+# Validate the dataset
+
+assert df.shape == (8000, 13)
+assert not df.isna().any().any()
+assert not df.duplicated().any()
+
+assert (
+    df.Post_Semester_GPA
+    - df.Pre_Semester_GPA
+    - df.GPA_Change
+).abs().max() < 1e-7
+
+assert (
+    df.Weekly_GenAI_Hours
+    + df.Traditional_Study_Hours
+    - df.Total_Study_Hours
+).abs().max() < 1e-7
+
 
 print("Dataset shape:", df.shape)
 print("Missing values:", df.isnull().sum().sum())
@@ -20,33 +60,88 @@ print("Duplicate rows:", df.duplicated().sum())
 
 # ==================== Shared Helpers ====================
 
-# Injected into every exported chart so the Altair dropdowns match the
-# website font and the chart sits flush inside its iframe.
-EMBED_STYLE = """<style>
-  body { margin: 0; font-family: Arial, Helvetica, sans-serif; overflow-x: auto; }
-  #vis.vega-embed { width: fit-content; margin: 0 auto; }
-  .vega-bindings { margin-top: 6px; }
-  .vega-bindings, .vega-bindings label, .vega-bindings select,
-  .vega-bindings span {
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 13px;
-    color: #333333;
-  }
-</style>"""
+EMBED_STYLE = """
+<style>
+
+    body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        overflow-x: auto;
+    }
+
+    #vis {
+        display: block;
+        width: fit-content;
+        margin: 0 auto;
+    }
+
+    .vega-bindings {
+        margin-top: 6px;
+    }
+
+    .vega-bindings,
+    .vega-bindings label,
+    .vega-bindings select,
+    .vega-bindings span {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 13px;
+        color: #333333;
+    }
+
+</style>
+"""
 
 
 def save_chart(chart, name):
-    """Save a chart to charts/<name>.html and inject the shared style."""
-    path = f"charts/{name}.html"
-    chart.save(path, embed_options={"actions": False})
 
-    with open(path, encoding="utf-8") as f:
-        html = f.read()
+    """Export an Altair visualization using the local Vega bundle."""
 
-    html = html.replace("</head>", EMBED_STYLE + "\n</head>", 1)
+    spec = json.dumps(
+        chart.to_dict(),
+        separators=(",", ":")
+    ).replace("</", "<\\/")
 
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(html)
+    html = f"""
+    <!DOCTYPE html>
+    <html lang="en">
+
+    <head>
+
+        <meta charset="UTF-8">
+
+        <title>Beyond the Grades: {name}</title>
+
+        {EMBED_STYLE}
+
+        <script src="vega-bundle.js"></script>
+
+    </head>
+
+    <body>
+
+        <div id="vis"></div>
+
+        <script>
+
+            vegaEmbed(
+                '#vis',
+                {spec},
+                {{actions: false, renderer: 'svg'}}
+            );
+
+        </script>
+
+    </body>
+
+    </html>
+    """
+
+    (charts / f"{name}.html").write_text(
+        html,
+        encoding="utf-8"
+    )
+
+    print(f"Exported {name}.html")
 
 
 # ==================== Color Scheme ====================
@@ -56,8 +151,6 @@ orange = "#E69545"
 green = "#72A59B"
 red = "#C66B68"
 
-
-# Order of AI usage categories
 
 band_order = [
     "Minimal",
@@ -73,7 +166,7 @@ band_order = [
 # ==========================================================
 
 
-# Calculate mean, median, and count
+# Calculate mean, median and group size
 
 major_summary = df.groupby(
     "Major_Category"
@@ -84,13 +177,30 @@ major_summary = df.groupby(
 major_summary["mean"] = major_summary["mean"].round(2)
 major_summary["median"] = major_summary["median"].round(2)
 
-# Extra findings used in the narrative are also available in the hover tooltip.
-stem_reference = df.loc[df["Major_Category"] == "STEM", "Weekly_GenAI_Hours"].median()
-major_extra = df.groupby("Major_Category")["Weekly_GenAI_Hours"].agg(
+
+# Calculate additional statistics for tooltips
+
+stem_reference = df.loc[
+    df["Major_Category"] == "STEM",
+    "Weekly_GenAI_Hours"
+].median()
+
+major_extra = df.groupby(
+    "Major_Category"
+)["Weekly_GenAI_Hours"].agg(
+
     Very_High_Share=lambda x: (x > 15).mean(),
-    Above_STEM_Median=lambda x: (x > stem_reference).mean()
+
+    Above_STEM_Median=lambda x: (
+        x > stem_reference
+    ).mean()
+
 ).reset_index()
-major_summary = major_summary.merge(major_extra, on="Major_Category")
+
+major_summary = major_summary.merge(
+    major_extra,
+    on="Major_Category"
+)
 
 print("\nAI Usage Across Majors:")
 print(major_summary)
@@ -115,12 +225,41 @@ base = alt.Chart(major_summary).encode(
     ),
 
     tooltip=[
-        alt.Tooltip("Major_Category:N", title="Major"),
-        alt.Tooltip("mean:Q", title="Mean AI Hours", format=".2f"),
-        alt.Tooltip("median:Q", title="Median AI Hours", format=".2f"),
-        alt.Tooltip("count:Q", title="Number of Records"),
-        alt.Tooltip("Very_High_Share:Q", title="Using AI >15 hours/week", format=".1%"),
-        alt.Tooltip("Above_STEM_Median:Q", title=f"Above STEM median ({stem_reference:.2f} h)", format=".1%")
+
+        alt.Tooltip(
+            "Major_Category:N",
+            title="Major"
+        ),
+
+        alt.Tooltip(
+            "mean:Q",
+            title="Mean AI Hours",
+            format=".2f"
+        ),
+
+        alt.Tooltip(
+            "median:Q",
+            title="Median AI Hours",
+            format=".2f"
+        ),
+
+        alt.Tooltip(
+            "count:Q",
+            title="Number of Records"
+        ),
+
+        alt.Tooltip(
+            "Very_High_Share:Q",
+            title="Using AI >15 hours/week",
+            format=".1%"
+        ),
+
+        alt.Tooltip(
+            "Above_STEM_Median:Q",
+            title=f"Above STEM median ({stem_reference:.2f} h)",
+            format=".1%"
+        )
+
     ]
 
 )
@@ -129,8 +268,10 @@ base = alt.Chart(major_summary).encode(
 # Mean bars
 
 mean_bars = base.mark_bar(
+
     color=blue,
     size=32
+
 ).encode(
 
     x=alt.X(
@@ -145,10 +286,12 @@ mean_bars = base.mark_bar(
 # Median markers
 
 median_lines = base.mark_tick(
+
     color=orange,
     orient="vertical",
     thickness=4,
     size=40
+
 ).encode(
 
     x="median:Q"
@@ -159,11 +302,13 @@ median_lines = base.mark_tick(
 # Mean labels
 
 mean_labels = base.mark_text(
+
     align="left",
     baseline="middle",
     dx=6,
     fontSize=12,
     color=blue
+
 ).encode(
 
     x="mean:Q",
@@ -175,12 +320,14 @@ mean_labels = base.mark_text(
 # Median labels
 
 median_labels = base.mark_text(
+
     align="right",
     baseline="middle",
     dx=-7,
     fontSize=12,
     color="white",
     fontWeight="bold"
+
 ).encode(
 
     x="median:Q",
@@ -189,13 +336,14 @@ median_labels = base.mark_text(
 )
 
 
-# Combine the layers
+# Combine the chart layers
 
 chart1 = (
     mean_bars
     + median_lines
     + mean_labels
     + median_labels
+
 ).properties(
 
     title=alt.TitleParams(
@@ -228,7 +376,7 @@ save_chart(chart1, "chart1")
 # ==========================================================
 
 
-# Calculate GPA statistics for our analysis
+# Calculate GPA summary statistics
 
 gpa_summary = df.groupby(
     "AI_Use_Band"
@@ -237,20 +385,28 @@ gpa_summary = df.groupby(
 ).reindex(band_order)
 
 gpa_summary["Decline_Percentage"] = (
+
     df.groupby("AI_Use_Band")["GPA_Change"]
     .apply(lambda x: (x < 0).mean() * 100)
+
 )
 
 print("\nGPA Change Across AI Usage Levels:")
 print(gpa_summary.round(3))
 
 
-# Only the columns this chart needs (keeps the HTML file small)
+# Keep only the columns needed by this visualization
 
-gpa_df = df[["Major_Category", "AI_Use_Band", "GPA_Change"]]
+gpa_df = df[
+    [
+        "Major_Category",
+        "AI_Use_Band",
+        "GPA_Change"
+    ]
+]
 
 
-# Create academic major dropdown
+# Create the academic major dropdown
 
 majors = sorted(
     df["Major_Category"].unique().tolist()
@@ -272,21 +428,27 @@ major_selection = alt.param(
 )
 
 
-# Filter the dataset by academic major
+# Filter by selected academic major
 
 gpa_base = alt.Chart(gpa_df).transform_filter(
 
-    (major_selection == "All")
-    |
-    (alt.datum.Major_Category == major_selection)
+    "major_filter === 'All' || datum.Major_Category === major_filter"
 
 )
 
 
-# Shared y scale. The extra headroom at the top leaves room
-# for the decline-rate labels without covering any outliers.
+# Shared GPA axis
 
-gpa_y_scale = alt.Scale(domain=[min(-1.0, float(df["GPA_Change"].min()) - 0.05), max(1.3, float(df["GPA_Change"].max()) + 0.25)], nice=False)
+gpa_y_scale = alt.Scale(
+
+    domain=[
+        min(-1.0, float(df["GPA_Change"].min()) - 0.05),
+        max(1.3, float(df["GPA_Change"].max()) + 0.25)
+    ],
+
+    nice=False
+
+)
 
 
 # GPA boxplot
@@ -316,7 +478,6 @@ gpa_boxplot = gpa_base.mark_boxplot(
 
 
 # Zero reference line
-# Values below this line represent a decline in GPA
 
 zero_data = pd.DataFrame({"zero": [0]})
 
@@ -328,12 +489,15 @@ zero_line = alt.Chart(zero_data).mark_rule(
 
 ).encode(
 
-    y=alt.Y("zero:Q", scale=gpa_y_scale)
+    y=alt.Y(
+        "zero:Q",
+        scale=gpa_y_scale
+    )
 
 )
 
 
-# Calculate median and GPA decline rate for each filtered group
+# Calculate filtered GPA statistics
 
 gpa_stats = gpa_base.transform_calculate(
 
@@ -346,23 +510,54 @@ gpa_stats = gpa_base.transform_calculate(
     Lower_Quartile="q1(GPA_Change)",
     Upper_Quartile="q3(GPA_Change)",
     Records="count()",
+
     groupby=["AI_Use_Band"]
 
 )
 
+
+# GPA tooltip
+
 gpa_tooltip = [
-    alt.Tooltip("AI_Use_Band:N", title="AI Usage Level"),
-    alt.Tooltip("Median_GPA:Q", title="Median GPA Change",
-                format=".3f"),
-    alt.Tooltip("Lower_Quartile:Q", title="25th percentile", format=".3f"),
-    alt.Tooltip("Upper_Quartile:Q", title="75th percentile", format=".3f"),
-    alt.Tooltip("Decline_Rate:Q", title="GPA Decline Rate",
-                format=".1%"),
-    alt.Tooltip("Records:Q", title="Number of Records")
+
+    alt.Tooltip(
+        "AI_Use_Band:N",
+        title="AI Usage Level"
+    ),
+
+    alt.Tooltip(
+        "Median_GPA:Q",
+        title="Median GPA Change",
+        format=".3f"
+    ),
+
+    alt.Tooltip(
+        "Lower_Quartile:Q",
+        title="25th percentile",
+        format=".3f"
+    ),
+
+    alt.Tooltip(
+        "Upper_Quartile:Q",
+        title="75th percentile",
+        format=".3f"
+    ),
+
+    alt.Tooltip(
+        "Decline_Rate:Q",
+        title="GPA Decline Rate",
+        format=".1%"
+    ),
+
+    alt.Tooltip(
+        "Records:Q",
+        title="Number of Records"
+    )
+
 ]
 
 
-# Median labels (to the right of each box)
+# Median GPA labels
 
 gpa_labels = gpa_stats.mark_text(
 
@@ -380,7 +575,10 @@ gpa_labels = gpa_stats.mark_text(
         sort=band_order
     ),
 
-    y=alt.Y("Median_GPA:Q", scale=gpa_y_scale),
+    y=alt.Y(
+        "Median_GPA:Q",
+        scale=gpa_y_scale
+    ),
 
     text=alt.Text(
         "Median_GPA:Q",
@@ -392,7 +590,7 @@ gpa_labels = gpa_stats.mark_text(
 )
 
 
-# Decline-rate labels (along the top of the chart)
+# GPA decline-rate labels
 
 decline_labels = gpa_stats.transform_calculate(
 
@@ -422,13 +620,15 @@ decline_labels = gpa_stats.transform_calculate(
 )
 
 
-# Combine the boxplot, reference line, and labels
+# Combine the chart layers
 
 chart2 = (
+
     zero_line
     + gpa_boxplot
     + gpa_labels
     + decline_labels
+
 ).add_params(
 
     major_selection
@@ -436,12 +636,16 @@ chart2 = (
 ).properties(
 
     title=alt.TitleParams(
+
         text="GPA Change Across AI Usage Levels",
+
         subtitle=[
             "Dashed line: No GPA change",
             "Red labels: Share of records with a GPA decline"
         ],
+
         anchor="middle"
+
     ),
 
     width=440,
@@ -464,91 +668,547 @@ save_chart(chart2, "chart2")
 
 # ==========================================================
 # Visualization 3
-# Traditional studying and skill retention: linked subgroup comparison
+# Traditional Studying and Skill Retention
 # ==========================================================
 
-study_order = ["0–10", ">10–20", ">20"]
-retention_df = df[["AI_Use_Band", "Traditional_Study_Hours", "Skill_Retention_Score"]].copy()
+
+study_order = [
+    "0–10",
+    ">10–20",
+    ">20"
+]
+
+
+# Prepare the retention dataset
+
+retention_df = df[
+    [
+        "AI_Use_Band",
+        "Traditional_Study_Hours",
+        "Skill_Retention_Score"
+    ]
+].copy()
+
+
+# Create study-hour categories
+
 retention_df["Study_Band"] = pd.cut(
+
     retention_df["Traditional_Study_Hours"],
-    bins=[0, 10, 20, float("inf")], labels=study_order,
+
+    bins=[0, 10, 20, float("inf")],
+
+    labels=study_order,
+
     include_lowest=True
+
 ).astype(str)
 
-print("\nMedian retention and group sizes:")
-print(retention_df.groupby(["AI_Use_Band", "Study_Band"])["Skill_Retention_Score"].agg(["count", "median"]).round(2))
 
-# Click a point to select an exact AI-use / study-hour subgroup.
-subgroup = alt.selection_point(name="subgroup", fields=["AI_Use_Band", "Study_Band"],
-                               on="click", clear="dblclick", toggle=False)
-# Drag across the lower histogram to highlight a retention score interval.
-brush = alt.selection_interval(name="score_range", encodings=["x"], clear="dblclick")
-# Records inside the brush (nothing counts as inside until the brush is drawn).
-in_brush = {"param": "score_range", "empty": False}
+# Print supporting retention statistics
+
+print("\nMedian Retention and Group Sizes:")
+
+print(
+
+    retention_df.groupby(
+        ["AI_Use_Band", "Study_Band"]
+    )["Skill_Retention_Score"].agg(
+        ["count", "median"]
+    ).round(2)
+
+)
+
+
+# Point selection for the upper chart
+
+subgroup = alt.selection_point(
+
+    name="subgroup",
+
+    fields=[
+        "AI_Use_Band",
+        "Study_Band"
+    ],
+
+    on="click",
+    clear="dblclick",
+    toggle=False
+
+)
+
+
+# Interval selection for the lower histogram
+
+brush = alt.selection_interval(
+
+    name="score_range",
+    encodings=["x"],
+    clear="dblclick"
+
+)
+
+in_brush = {
+    "param": "score_range",
+    "empty": False
+}
+
+
+# Base retention chart
 
 retention_base = alt.Chart(retention_df)
-summary = retention_base.transform_aggregate(
-    Median_Retention="median(Skill_Retention_Score)", Records="count()",
-    groupby=["AI_Use_Band", "Study_Band"]
-).encode(
-    x=alt.X("Study_Band:N", sort=study_order, title="Traditional study hours per week", axis=alt.Axis(labelAngle=0)),
-    y=alt.Y("Median_Retention:Q", title="Median skill retention score", scale=alt.Scale(domain=[65, 85], zero=False)),
-    color=alt.Color("AI_Use_Band:N", title="AI usage", sort=band_order,
-        scale=alt.Scale(domain=band_order, range=["#365B73", "#39766A", "#9A5B19", "#963D39"]),
-        legend=alt.Legend(orient="top")),
-    tooltip=[alt.Tooltip("AI_Use_Band:N", title="AI usage"), alt.Tooltip("Study_Band:N", title="Study hours"),
-             alt.Tooltip("Median_Retention:Q", title="Median retention", format=".2f"),
-             alt.Tooltip("Records:Q", title="Group size")]
-)
-# The dot plot uses a labeled 65–85 axis to reveal modest differences.
-# Horizontal offsets keep the four groups separate.
-points = summary.mark_circle(size=115).encode(
-    xOffset=alt.XOffset("AI_Use_Band:N", sort=band_order),
-    opacity=alt.condition(subgroup, alt.value(1), alt.value(0.22))
-).add_params(subgroup)
-# Direct labels match the numbers used in the written interpretation.
-labels = summary.mark_text(dy=-11, fontSize=11, fontWeight="bold").encode(
-    xOffset=alt.XOffset("AI_Use_Band:N", sort=band_order),
-    text=alt.Text("Median_Retention:Q", format=".2f"),
-    opacity=alt.condition(subgroup, alt.value(1), alt.value(0.22))
-)
-upper = (points + labels).properties(width=680, height=205,
-    title=alt.TitleParams(text="Median retention by traditional study time and AI use",
-        subtitle="Vertical scale: 65–85 points; select a colored point to explore its group"))
 
-selected = retention_base.transform_filter(subgroup)
-hist_x = alt.X("Skill_Retention_Score:Q", bin=alt.Bin(step=5, extent=[0, 100]),
-               title="Skill retention score", scale=alt.Scale(domain=[0, 100]))
-hist_y = alt.Y("count():Q", title="Number of records")
-hist_tip = [alt.Tooltip("Skill_Retention_Score:Q", bin=True, title="Score range"),
-            alt.Tooltip("count():Q", title="Records")]
-histogram = selected.mark_bar(color=green).encode(x=hist_x, y=hist_y, tooltip=hist_tip).add_params(brush)
-# Darker bars show the records that fall inside the dragged score range.
-in_range = selected.transform_filter(in_brush).mark_bar(color="#2D5F56").encode(
-    x=hist_x, y=hist_y, tooltip=hist_tip)
-median = selected.transform_aggregate(Median="median(Skill_Retention_Score)", Records="count()").transform_filter("datum.Records > 0")
-rule = median.mark_rule(color=orange, strokeDash=[5, 4], strokeWidth=2).encode(
-    x=alt.X("Median:Q", scale=alt.Scale(domain=[0, 100])),
-    tooltip=[alt.Tooltip("Median:Q", format=".2f"), alt.Tooltip("Records:Q", title="Selected subgroup size")]
+
+# Aggregate median retention and subgroup size
+
+summary = retention_base.transform_aggregate(
+
+    Median_Retention="median(Skill_Retention_Score)",
+    Records="count()",
+
+    groupby=[
+        "AI_Use_Band",
+        "Study_Band"
+    ]
+
+).encode(
+
+    x=alt.X(
+
+        "Study_Band:N",
+
+        sort=study_order,
+
+        title="Traditional study hours per week",
+
+        axis=alt.Axis(labelAngle=0)
+
+    ),
+
+    y=alt.Y(
+
+        "Median_Retention:Q",
+
+        title="Median skill retention score",
+
+        scale=alt.Scale(
+            domain=[65, 85],
+            zero=False
+        )
+
+    ),
+
+    color=alt.Color(
+
+        "AI_Use_Band:N",
+
+        title="AI usage",
+
+        sort=band_order,
+
+        scale=alt.Scale(
+
+            domain=band_order,
+
+            range=[
+                "#365B73",
+                "#39766A",
+                "#9A5B19",
+                "#963D39"
+            ]
+
+        ),
+
+        legend=alt.Legend(
+            orient="top",
+            direction="horizontal",
+        )
+
+    ),
+
+    tooltip=[
+
+        alt.Tooltip(
+            "AI_Use_Band:N",
+            title="AI usage"
+        ),
+
+        alt.Tooltip(
+            "Study_Band:N",
+            title="Study hours"
+        ),
+
+        alt.Tooltip(
+            "Median_Retention:Q",
+            title="Median retention",
+            format=".2f"
+        ),
+
+        alt.Tooltip(
+            "Records:Q",
+            title="Group size"
+        )
+
+    ]
+
 )
-# Display how many records fall in the brushed score range (shown only while brushing).
-count_label = selected.transform_filter(in_brush).transform_aggregate(N="count()").transform_filter("datum.N > 0").transform_calculate(
+
+
+# Median retention dots
+
+points = summary.mark_circle(
+
+    size=115
+
+).encode(
+
+    xOffset=alt.XOffset(
+        "AI_Use_Band:N",
+        sort=band_order
+    ),
+
+    opacity=alt.condition(
+
+        subgroup,
+
+        alt.value(1),
+
+        alt.value(0.35)
+
+    )
+
+).add_params(
+
+    subgroup
+
+)
+
+
+# Median score labels above the dots
+
+labels = summary.mark_text(
+
+    dy=-11,
+    fontSize=11,
+    fontWeight="bold"
+
+).encode(
+
+    xOffset=alt.XOffset(
+        "AI_Use_Band:N",
+        sort=band_order
+    ),
+
+    text=alt.Text(
+        "Median_Retention:Q",
+        format=".2f"
+    ),
+
+    opacity=alt.condition(
+
+        subgroup,
+
+        alt.value(1),
+
+        alt.value(0.22)
+
+    )
+
+)
+
+
+# NEW: Subgroup-size labels below the dots
+
+sizes = summary.mark_text(
+
+    dy=14,
+    fontSize=10
+
+).encode(
+
+    xOffset=alt.XOffset(
+        "AI_Use_Band:N",
+        sort=band_order
+    ),
+
+    text="GroupSize:N",
+
+    opacity=alt.condition(
+
+        subgroup,
+
+        alt.value(1),
+
+        alt.value(0.22)
+
+    )
+
+).transform_calculate(
+
+    GroupSize="'n=' + format(datum.Records, ',')"
+
+)
+
+
+# Combine the upper chart
+
+upper = (
+
+    points
+    + labels
+    + sizes
+
+).properties(
+
+    width=680,
+    height=230,
+
+    title=alt.TitleParams(
+
+        text="Median retention by traditional study time and AI use",
+
+        subtitle="Vertical scale: 65–85 points; select a colored point to explore its group"
+
+    )
+
+)
+
+
+# Filter the histogram using the selected subgroup
+
+selected = retention_base.transform_filter(
+
+    subgroup
+
+)
+
+
+# Shared histogram encodings
+
+hist_x = alt.X(
+
+    "Skill_Retention_Score:Q",
+
+    bin=alt.Bin(
+        step=5,
+        extent=[0, 100]
+    ),
+
+    title="Skill retention score",
+
+    scale=alt.Scale(
+        domain=[0, 100]
+    )
+
+)
+
+hist_y = alt.Y(
+
+    "count():Q",
+    title="Number of records"
+
+)
+
+hist_tip = [
+
+    alt.Tooltip(
+        "Skill_Retention_Score:Q",
+        bin=True,
+        title="Score range"
+    ),
+
+    alt.Tooltip(
+        "count():Q",
+        title="Records"
+    )
+
+]
+
+
+# Retention histogram
+
+histogram = selected.mark_bar(
+
+    color=green
+
+).encode(
+
+    x=hist_x,
+    y=hist_y,
+    tooltip=hist_tip
+
+).add_params(
+
+    brush
+
+)
+
+
+# Highlight the brushed records
+
+in_range = selected.transform_filter(
+
+    in_brush
+
+).mark_bar(
+
+    color="#2D5F56"
+
+).encode(
+
+    x=hist_x,
+    y=hist_y,
+    tooltip=hist_tip
+
+)
+
+
+# Calculate the median of the selected subgroup
+
+median = selected.transform_aggregate(
+
+    Median="median(Skill_Retention_Score)",
+
+    Records="count()"
+
+).transform_filter(
+
+    "datum.Records > 0"
+
+)
+
+
+# Median reference line
+
+rule = median.mark_rule(
+
+    color=orange,
+    strokeDash=[5, 4],
+    strokeWidth=2
+
+).encode(
+
+    x=alt.X(
+
+        "Median:Q",
+
+        scale=alt.Scale(domain=[0, 100])
+
+    ),
+
+    tooltip=[
+
+        alt.Tooltip(
+            "Median:Q",
+            title="Median retention",
+            format=".2f"
+        ),
+
+        alt.Tooltip(
+            "Records:Q",
+            title="Selected subgroup size"
+        )
+
+    ]
+
+)
+
+
+# Display the number of records in the brushed range
+
+count_label = selected.transform_filter(
+
+    in_brush
+
+).transform_aggregate(
+
+    N="count()"
+
+).transform_filter(
+
+    "datum.N > 0"
+
+).transform_calculate(
+
     Label="'Highlighted: ' + format(datum.N, ',') + ' records'"
-).mark_text(align="left", baseline="top", color="#263b49", fontSize=12, fontWeight="bold", dx=5, dy=5).encode(
-    x=alt.value(0), y=alt.value(0), text="Label:N"
+
+).mark_text(
+
+    align="left",
+    baseline="top",
+    color="#263b49",
+    fontSize=12,
+    fontWeight="bold",
+    dx=5,
+    dy=5
+
+).encode(
+
+    x=alt.value(0),
+
+    y=alt.value(0),
+
+    text="Label:N"
+
 )
-lower = (histogram + in_range + rule + count_label).properties(width=680, height=200,
-    title=alt.TitleParams(text="Retention distribution of selected subgroup",
-                          subtitle="All records until a dot is selected. Orange dashed line: median"))
-chart3 = alt.vconcat(upper, lower, spacing=22).configure_axis(
-    labelFontSize=12, titleFontSize=13
-).configure_title(fontSize=15, subtitleFontSize=12)
+
+
+# Combine the lower chart
+
+lower = (
+
+    histogram
+    + in_range
+    + rule
+    + count_label
+
+).properties(
+
+    width=680,
+
+    height=200,
+
+    title=alt.TitleParams(
+
+        text="Retention distribution of selected subgroup",
+
+        subtitle="All records until a dot is selected. Orange dashed line: median"
+
+    )
+
+)
+
+
+# Combine both coordinated views
+
+chart3 = alt.vconcat(
+
+    upper,
+
+    lower,
+
+    spacing=22
+
+).configure_axis(
+
+    labelFontSize=12,
+
+    titleFontSize=13
+
+).configure_title(
+
+    fontSize=15,
+
+    subtitleFontSize=12
+
+)
+
 save_chart(chart3, "chart3")
 
 
 # ==========================================================
 # Visualization 4
-# Connecting the Dots
+# Triangular Correlation Heatmap
 # ==========================================================
 
 
@@ -584,7 +1244,7 @@ variable_order = [
 correlation_data.columns = variable_order
 
 
-# Calculate correlations
+# Calculate Pearson correlations
 
 corr = correlation_data.corr()
 
@@ -605,39 +1265,92 @@ corr_long.columns = [
 ]
 
 
-# Drop the diagonal: every variable correlates perfectly with itself.
-corr_long = corr_long[corr_long["Variable_1"] != corr_long["Variable_2"]].copy()
+# NEW: Keep only one triangle of the matrix.
+# Remove both self-correlations and mirrored correlations.
+
+corr_long = corr_long[
+
+    corr_long["Variable_1"].map(variable_order.index)
+
+    <
+
+    corr_long["Variable_2"].map(variable_order.index)
+
+].copy()
+
+
+# Verify that only the 15 unique relationships remain
+
+assert len(corr_long) == 15
+
 
 # Heatmap
 
 heatmap = alt.Chart(corr_long).mark_rect().encode(
 
     x=alt.X(
+
         "Variable_1:N",
+
         title=None,
+
         sort=variable_order,
+
+        scale=alt.Scale(domain=variable_order),
+
         axis=alt.Axis(labelAngle=-45)
+
     ),
 
     y=alt.Y(
+
         "Variable_2:N",
+
         title=None,
-        sort=variable_order
+
+        sort=variable_order,
+
+        scale=alt.Scale(domain=variable_order)
+
     ),
 
     color=alt.Color(
+
         "Correlation:Q",
+
         title="Correlation",
+
         scale=alt.Scale(
+
             domain=[-1, 0, 1],
-            range=[red, "#F5F5F5", blue]
+
+            range=[
+                red,
+                "#F5F5F5",
+                blue
+            ]
+
         )
+
     ),
 
     tooltip=[
-        alt.Tooltip("Variable_1:N", title="Variable 1"),
-        alt.Tooltip("Variable_2:N", title="Variable 2"),
-        alt.Tooltip("Correlation:Q", format=".3f")
+
+        alt.Tooltip(
+            "Variable_1:N",
+            title="Variable 1"
+        ),
+
+        alt.Tooltip(
+            "Variable_2:N",
+            title="Variable 2"
+        ),
+
+        alt.Tooltip(
+            "Correlation:Q",
+            format=".3f"
+        )
+
     ]
 
 )
@@ -646,7 +1359,9 @@ heatmap = alt.Chart(corr_long).mark_rect().encode(
 # Correlation labels
 
 correlation_labels = alt.Chart(
+
     corr_long
+
 ).mark_text(
 
     fontSize=12
@@ -654,18 +1369,31 @@ correlation_labels = alt.Chart(
 ).encode(
 
     x=alt.X(
+
         "Variable_1:N",
-        sort=variable_order
+
+        sort=variable_order,
+
+        scale=alt.Scale(domain=variable_order)
+
     ),
 
     y=alt.Y(
+
         "Variable_2:N",
-        sort=variable_order
+
+        sort=variable_order,
+
+        scale=alt.Scale(domain=variable_order)
+
     ),
 
     text=alt.Text(
+
         "Correlation:Q",
+
         format=".2f"
+
     ),
 
     color=alt.condition(
@@ -673,6 +1401,7 @@ correlation_labels = alt.Chart(
         "abs(datum.Correlation) > 0.60",
 
         alt.value("white"),
+
         alt.value("black")
 
     )
@@ -680,14 +1409,19 @@ correlation_labels = alt.Chart(
 )
 
 
-# Combine the heatmap and labels
+# Combine heatmap and numerical labels
 
 chart4 = (
-    heatmap + correlation_labels
+
+    heatmap
+    + correlation_labels
+
 ).properties(
 
     title="Relationships Between Student Learning Variables",
+
     width=360,
+
     height=360
 
 ).configure_axis(
@@ -704,35 +1438,344 @@ save_chart(chart4, "chart4")
 
 
 # ==========================================================
-# Visualization 5
-# Burnout Risk Across AI Usage Levels
-# (The Tableau Sankey diagram is embedded separately in index.html)
+# Visualization 5a
+# 100% Stacked Burnout-Risk Bar Chart
 # ==========================================================
 
 
-# Percentage of records at each burnout level within each AI-use band
+# Calculate counts by AI usage and burnout risk
 
 burnout_counts = pd.crosstab(
 
     df["AI_Use_Band"],
+
     df["Burnout_Risk_Level"]
 
 ).reindex(band_order)
 
+
+# Calculate within-group percentages
+
 burnout_summary = burnout_counts.div(
+
     burnout_counts.sum(axis=1),
+
     axis=0
+
 ) * 100
 
+
 print("\nBurnout Risk Percentages by AI Usage:")
+
 print(burnout_summary.round(1))
 
 
-# Examine burnout risk within the Very High AI-use group
+# Prepare the horizontal stacked bar segments
+
+rows = []
+
+for band in band_order:
+
+    total = int(
+        burnout_counts.loc[band].sum()
+    )
+
+    left = 0.0
+
+    for risk in ["High", "Medium", "Low"]:
+
+        count = int(
+            burnout_counts.loc[band, risk]
+        )
+
+        share = count / total
+
+        rows.append({
+
+            "Band": band,
+
+            "Risk": risk,
+
+            "Left": left,
+
+            "Right": left + share,
+
+            "Center": left + share / 2,
+
+            "Share": share,
+
+            "Records": count,
+
+            "Total": total,
+
+            "Label": f"{share:.1%}",
+
+            "Ink": "white" if risk == "High" else "#263b49"
+
+        })
+
+        left += share
+
+
+# Convert the prepared segments into a DataFrame
+
+burnout_long = pd.DataFrame(rows)
+
+
+# Base chart
+
+base5 = alt.Chart(burnout_long).encode(
+
+    y=alt.Y(
+
+        "Band:N",
+
+        title=None,
+
+        sort=band_order
+
+    )
+
+)
+
+
+# Horizontal 100% stacked bars
+
+bars = base5.mark_bar(
+
+    size=32
+
+).encode(
+
+    x=alt.X(
+
+        "Left:Q",
+
+        scale=alt.Scale(
+            domain=[0, 1]
+        ),
+
+        axis=alt.Axis(
+            format=".0%"
+        ),
+
+        title="Share within each AI-use group"
+
+    ),
+
+    x2="Right:Q",
+
+    color=alt.Color(
+
+        "Risk:N",
+
+        title="Burnout risk",
+
+        legend=alt.Legend(
+            orient="top"
+        ),
+
+        scale=alt.Scale(
+
+            domain=[
+                "High",
+                "Medium",
+                "Low"
+            ],
+
+            range=[
+                "#963D39",
+                "#EAC48F",
+                "#B9D7E7"
+            ]
+
+        )
+
+    ),
+
+    tooltip=[
+
+        alt.Tooltip(
+            "Band:N",
+            title="AI usage"
+        ),
+
+        alt.Tooltip(
+            "Risk:N",
+            title="Burnout risk"
+        ),
+
+        alt.Tooltip(
+            "Share:Q",
+            title="Share",
+            format=".1%"
+        ),
+
+        alt.Tooltip(
+            "Records:Q",
+            title="Number of records"
+        ),
+
+        alt.Tooltip(
+            "Total:Q",
+            title="Group size"
+        )
+
+    ]
+
+)
+
+
+# Percentage labels
+# Avoid placing labels inside very narrow segments.
+
+values = base5.transform_filter(
+
+    "datum.Share >= 0.075"
+
+).mark_text(
+
+    fontSize=11,
+
+    fontWeight="bold"
+
+).encode(
+
+    x="Center:Q",
+
+    text="Label:N",
+
+    color=alt.Color(
+
+        "Ink:N",
+
+        scale=None,
+
+        legend=None
+
+    )
+
+)
+
+
+# Combine bars and percentage labels
+
+chart5 = (
+
+    bars
+    + values
+
+).properties(
+
+    width=460,
+
+    height=200,
+
+    title="Burnout risk by weekly AI use"
+
+).resolve_scale(
+
+    color="independent"
+
+).configure_axis(
+
+    labelFontSize=12,
+
+    titleFontSize=12
+
+)
+
+save_chart(chart5, "chart5")
+
+
+# ==========================================================
+# Visualization 5b
+# Tableau Sankey Supporting Data
+# ==========================================================
+
+
+# Recreate the weighted paths used by the Sankey diagram
+
+paths = df.groupby(
+
+    [
+
+        "AI_Use_Band",
+
+        "Primary_Use_Case",
+
+        "Burnout_Risk_Level"
+
+    ]
+
+).size().reset_index(
+
+    name="Student Count"
+
+)
+
+paths.columns = [
+
+    "AI Use Band",
+
+    "Primary Purpose",
+
+    "Burnout Risk",
+
+    "Student Count"
+
+]
+
+paths["Primary Purpose"] = (
+
+    paths["Primary Purpose"].str.replace(
+
+        "_",
+
+        " ",
+
+        regex=False
+
+    )
+
+)
+
+
+# Validate the Sankey counts
+
+assert len(paths) == 60
+
+assert paths["Student Count"].sum() == len(df)
+
+
+# Export the supporting Tableau dataset
+
+(root / "tableau").mkdir(exist_ok=True)
+
+paths.to_csv(
+
+    root / "tableau/Group7_Learning_Pathways.csv",
+
+    index=False
+
+)
+
+
+# ==========================================================
+# Supporting Burnout Statistics
+# ==========================================================
+
+
+# Examine the Very High AI-use subgroup
 
 very_high_users = df[
+
     df["AI_Use_Band"] == "Very High"
+
 ]
+
+
+# Calculate high burnout-risk proportions by purpose
 
 purpose_burnout = very_high_users.groupby(
 
@@ -744,51 +1787,140 @@ purpose_burnout = very_high_users.groupby(
 
 )
 
+
 print("\nHigh Burnout Risk Among Very High AI Users:")
+
 print(purpose_burnout.round(1))
-print("\nHigh-risk counts by AI usage:")
+
+
+print("\nBurnout Counts by AI Usage:")
+
 print(burnout_counts)
 
+
 print("\nRecords per Use Case Among Very High AI Users:")
-print(very_high_users["Primary_Use_Case"].value_counts())
+
+print(
+    very_high_users["Primary_Use_Case"].value_counts()
+)
 
 
 # ==========================================================
-# Supporting statistics quoted in the written analysis
+# Additional Statistics for the Written Analysis
 # ==========================================================
 
-humanities_hours = df[df["Major_Category"] == "Humanities"]["Weekly_GenAI_Hours"]
-stem_hours = df[df["Major_Category"] == "STEM"]["Weekly_GenAI_Hours"]
+
+humanities_hours = df[
+
+    df["Major_Category"] == "Humanities"
+
+]["Weekly_GenAI_Hours"]
+
+
+stem_hours = df[
+
+    df["Major_Category"] == "STEM"
+
+]["Weekly_GenAI_Hours"]
+
+
 stem_median = stem_hours.median()
 
-print("\nSupporting statistics:")
+
+print("\nSupporting Statistics:")
+
+
 print(
-    "Humanities students above the STEM median:",
-    round((humanities_hours > stem_median).mean() * 100, 1), "%"
+
+    "Humanities records above the STEM median:",
+
+    round(
+        (humanities_hours > stem_median).mean() * 100,
+        1
+    ),
+
+    "%"
+
 )
+
+
 print(
+
     "Very High share (STEM / Humanities):",
-    round((stem_hours > 15).mean() * 100, 1), "% /",
-    round((humanities_hours > 15).mean() * 100, 1), "%"
+
+    round(
+        (stem_hours > 15).mean() * 100,
+        1
+    ),
+
+    "% /",
+
+    round(
+        (humanities_hours > 15).mean() * 100,
+        1
+    ),
+
+    "%"
+
 )
+
+
 print(
+
     "Skill retention standard deviation:",
-    round(df["Skill_Retention_Score"].std(), 2)
+
+    round(
+        df["Skill_Retention_Score"].std(),
+        2
+    )
+
 )
+
+
 print(
+
     "Variation explained (r squared), study hours vs GPA change:",
-    round(corr.loc["Study Hours", "GPA Change"] ** 2 * 100, 1), "%"
+
+    round(
+        corr.loc["Study Hours", "GPA Change"] ** 2 * 100,
+        1
+    ),
+
+    "%"
+
 )
+
+
 print(
+
     "Variation explained (r squared), AI hours vs GPA change:",
-    round(corr.loc["AI Hours", "GPA Change"] ** 2 * 100, 1), "%"
+
+    round(
+        corr.loc["AI Hours", "GPA Change"] ** 2 * 100,
+        1
+    ),
+
+    "%"
+
 )
+
+
 print(
+
     "Lowest GPA change by AI band:",
-    df.groupby("AI_Use_Band")["GPA_Change"].min().reindex(band_order).round(2).to_dict()
+
+    df.groupby("AI_Use_Band")["GPA_Change"]
+    .min()
+    .reindex(band_order)
+    .round(2)
+    .to_dict()
+
 )
 
 
 # ==================== Export Complete ====================
 
-print("\nAll four Altair visualizations have been exported to the charts folder.")
+print(
+    "\nAll five Altair visualizations and Tableau path counts "
+    "have been exported successfully!"
+)
